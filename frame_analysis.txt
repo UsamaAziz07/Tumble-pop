@@ -1,0 +1,71 @@
+﻿FILE e:\Tumble pop\Project1\Project1\Assets\Sprites/download.png (1152, 413)
+  ROW 0 row0 y=0 h=70 count=1
+    F00: x=0 y=0 w=1152 h=70
+  ROW 1 row1 y=70 h=80 count=14
+    F00: x=0 y=70 w=8 h=80
+    F01: x=16 y=70 w=138 h=80
+    F02: x=163 y=70 w=94 h=80
+    F03: x=264 y=70 w=157 h=60
+    F04: x=432 y=70 w=57 h=60
+    F05: x=499 y=70 w=48 h=60
+    F06: x=558 y=70 w=96 h=60
+    F07: x=667 y=70 w=30 h=60
+    F08: x=704 y=70 w=20 h=60
+    F09: x=732 y=70 w=38 h=60
+    F10: x=780 y=70 w=44 h=60
+    F11: x=840 y=70 w=173 h=80
+    F12: x=1027 y=70 w=106 h=80
+    F13: x=1144 y=70 w=8 h=80
+  ROW 2 row2 y=150 h=80 count=6
+    F00: x=0 y=150 w=8 h=80
+    F01: x=16 y=150 w=171 h=80
+    F02: x=199 y=150 w=509 h=80
+    F03: x=720 y=156 w=211 h=74
+    F04: x=940 y=150 w=182 h=80
+    F05: x=1144 y=150 w=8 h=80
+
+FILE e:\Tumble pop\Project1\Project1\Assets\Sprites/ghost.png (1214, 78)
+  ROW 0 all y=0 h=78 count=16
+    F00: x=8 y=9 w=35 h=29
+    F01: x=58 y=9 w=35 h=29
+    F02: x=108 y=9 w=33 h=29
+    F03: x=158 y=9 w=34 h=29
+    F04: x=214 y=8 w=34 h=30
+    F05: x=268 y=9 w=30 h=29
+    F06: x=319 y=8 w=37 h=30
+    F07: x=369 y=10 w=36 h=28
+    F08: x=426 y=11 w=36 h=27
+    F09: x=632 y=8 w=34 h=30
+    F10: x=684 y=8 w=32 h=30
+    F11: x=741 y=9 w=30 h=27
+    F12: x=792 y=10 w=29 h=22
+    F13: x=832 y=16 w=39 h=14
+    F14: x=880 y=12 w=37 h=27
+    F15: x=937 y=7 w=270 h=63
+
+FILE e:\Tumble pop\Project1\Project1\Assets\Sprites/Skeleton.png (1358, 110)
+  ROW 0 all y=0 h=110 count=14
+    F00: x=8 y=34 w=32 h=38
+    F01: x=60 y=34 w=36 h=38
+    F02: x=112 y=34 w=67 h=38
+    F03: x=193 y=33 w=56 h=39
+    F04: x=261 y=33 w=61 h=39
+    F05: x=335 y=34 w=39 h=38
+    F06: x=383 y=33 w=139 h=39
+    F07: x=538 y=30 w=98 h=42
+    F08: x=659 y=21 w=101 h=51
+    F09: x=768 y=31 w=66 h=41
+    F10: x=844 y=38 w=106 h=34
+    F11: x=965 y=51 w=26 h=13
+    F12: x=1002 y=41 w=28 h=31
+    F13: x=1040 y=34 w=311 h=68
+
+FILE e:\Tumble pop\Project1\Project1\Assets\min1.png (64, 64)
+  ROW 0 all y=0 h=64 count=1
+    F00: x=0 y=3 w=60 h=57
+FILE e:\Tumble pop\Project1\Project1\Assets\Octopus.png (72, 72)
+  ROW 0 all y=0 h=72 count=1
+    F00: x=2 y=0 w=68 h=67
+FILE e:\Tumble pop\Project1\Project1\Assets\Tentacles.png (39, 168)
+  ROW 0 all y=0 h=168 count=1
+    F00: x=2 y=0 w=34 h=166

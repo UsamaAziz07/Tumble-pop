@@ -1,0 +1,416 @@
+﻿================================================================================
+e:\Tumble pop\PF Project.pdf
+================================================================================
+--- Page 1 ---
+C S - 1 0 0 2   :   P R O G R A M M I N G  F U N D A M E  N T A  L S 
+Project (Fall 2025)
+
+--- Page 2 ---
+In a world overrun by mischievous monsters, two brave heroes stand ready to
+restore peace. Armed with their vacuum guns, they must capture creatures,
+turn them into projectiles, and clear each stage of the monster invasion. Join
+our heroes as they battle through multiple zones, facing increasingly
+challenging enemies and treacherous platforms, culminating in an epic
+showdown with the giant Octopus boss!
+Gameplay can be watched here for reference
+
+--- Page 3 ---
+Phase 1
+C H  A R A C T E R  S E L E C T I O N
+Before starting the game, players must choose one of two characters, each
+with unique abilities:
+Yellow TumblePopper 
+A quick and agile character built for mobility.
+Moves around 1.5╫ faster than normal, while his
+vacuum power is standard as given in gameplay.
+Perfect for fast paced action.
+A steady but tactical character built for control.
+Moves at standard pace but wields a 1.2╫
+stronger and wider vacuum than normal.
+Ideal for strategic players.
+Green TumblePopper 
+G A M E   M E C H A N I C S
+The Vaccum Device
+This is the heart of your gameplay. A suction device that
+sucks up all the enemies for you to use as projectiles
+later on in the game. Watch the Gameplay video to fully
+understand its mechanics. 
+However, there is a slight deviation from the original
+gameplay that you should implement.
+Your vacuum can point up down left right controlled by
+W A S D key strokes. 
+
+--- Page 4 ---
+ENEMY CAPTURE AND
+RELEASE
+The enemy capture and stunning
+mechanism is to be followed exactly as
+seen in the gameplay. Hold the spacebar
+for enemy suction and capture. 
+The release system, however, is not to be done as
+prescribed in the original game.
+ 
+Enemy suction capacity is capped at 3 in Level 1,
+while its 5 in Level 2.
+As opposed to the original; the enemies can be shot
+in four direction. If itÆs shot up then it should pass the
+platform above and carry out the regular rolling
+motion. If downwards, the rolling enemies should
+start the regular motion one floor downwards. If at
+the top-most or down-most floor; then it should
+bounce off and carry on the regular motion. 
+Single Shot: Assign a specific key that empties and
+shoots one enemy at a time, shooting the last sucked
+enemy first.
+Vacuum Burst: Releases all the enemies at once on
+press of a key of your choice. It should still follow the
+order prescribed. This is much similar to the original
+game play.
+The enemy release moment is to be done exactly as
+in the original game play along with the added
+projectile movement as described. 
+
+--- Page 5 ---
+E N E M I E S
+The enemies will follow their movement as seen in the gameplay video; if
+otherwise, it will be stated.
+Ghost
+The most common foe encountered, the
+Ghost drifts across the platform in a slow,
+rhythmic pattern. It follows a simple left to
+right pattern with occasional stops and
+change of direction. It instantly defeats
+the player upon touch, reducing their life
+count.
+Skeleton
+A ground based adversary that patrols the
+platforms constantly; unpredictably able
+to jump between platforms. It follows a
+left to right pattern with stops and change
+of vertical and horizontal directions.
+Invisible Man
+This enemy unpredictably teleports its
+way to you. The Invisible Man follows the
+left to right pattern with random outbursts
+of complete invisibility and teleportations
+across platforms.
+
+--- Page 6 ---
+L E V E L  D E S I G N
+Chelnov
+A high-threat ranged enemy designed to
+pressure players from a distance. It follows
+the same left to right movement with the
+ability to shift between platforms as seen
+in the gameplay. 
+Every 4 seconds, it locks on and fires a
+straight-line projectile. 
+Additionally, during its 1-second shooting
+phase, Chelnov cannot be captured.
+Each level must have a unique background and music, subject to your own
+creativity and implementation. 
+Level 1
+The starting level; built upon simple
+straight platforms (as shown). It has 8
+ghosts and 4 skeletons that spawn at
+the start of the level. Defeating all of
+them will move you forward to the
+next level. 
+
+--- Page 7 ---
+LEVEL 2
+This is an intermediary level that has a
+number of stuff going on. 
+1- It has slanting platforms with
+randomised platform generation. 
+2- It has all 4 enemies that get
+spawned sequentially. 
+3- 3 invisible man, 4 chelnov, 9
+skeletons and 4 ghosts.
+What changes from the original is that
+the player cannot stay still while on a
+slanted platform, it will slowly slide
+down to a straight platform. 
+P O W E R U P S
+Speed
+Range
+Power
+Extra Life
+Doubles the
+current
+speed of the
+playable
+character. 
+Increases
+the suction
+angle of the
+arc of the
+vacuum
+device.
+Increases
+the suction
+power
+(radius of
+the arc) of
+vacuum
+device 
+Grants you
+an extra life.
+
+--- Page 8 ---
+ENEMY ACTIONS
+Capture Ghost
+50
+Capture Skeleton
+75
+Capture Invisible Man
+150
+Capture Chelnov
+200
+Defeat by Projectile
+        2X points
+P O I N T S  S C O R I N G  S Y S T E M
+CATEGORY
+ACTION
+POINTS
+COMBAT BONUSES
+Multi-Kill (2 enemies)
+200
+Multi-Kill (3+ enemies)
+500
+Aerial Defeat (mid-air)
+150
+Vacuum Burst (3+ enemies)
+300
+COMBO MULTIPLIER
+3-4 streak
+1.5x defeat points
+5-7 streak
+2.0x defeat points
+LEVEL 1 BONUSES
+Level Clear
+1,000
+No Damage
+1,500
+Level Finish Speed (<60s / <45s / <30s)
+500 / 1,000 / 2,000
+LEVEL 2 BONUSES
+Level Clear
+2,000
+No Damage
+2,500
+Level Finish Speed (<120s / <90s / <60s)
+750 / 1,500 / 3,000
+CHARACTER BONUS
+Speed Demon / Max Capacity
+500
+PENALTIES
+Take Damage (lose 1 health)
+-50
+Death (lose all 3 health)
+-200
+Note: Each level starts with 3 health points.  Health resets at the start of each new level.
+
+--- Page 9 ---
+You and your group-mate after completing the project
+THATÆS  ALL  FOLKS!
+Phase 2
+COMING SOON
+(For now at-least)
+
+================================================================================
+e:\Tumble pop\PF Project Phase 2.pdf
+================================================================================
+--- Page 1 ---
+C S - 1 0 0 2   :   P R O G R A M M I N G  F U N D A M E  N T A  L S 
+Project (Fall 2025)
+
+--- Page 2 ---
+Gameplay can be watched here for reference
+Phase 2
+G A M E   M E C H A N I S M
+C H A N G E S
+This phase is a sequel of the Phase 1, all the features of Phase 1 should be
+implemented fully before moving on to Phase 2 as it is building upon the
+existing infrastructure of game
+We come back to its mechanical modification, yet again deviating away from the original game play.
+The changes to be occured are to be seen in the Yellow Tumblepopper
+The Green Tumblepopper is to maintain its original functionality with the Phase 1 code to be used
+The Yellow Tumblepopper is to implement a 360░ rotation controlled by W A S D keys to point at
+any direction across the rotational axis, as compared to the Phase 1's mechanism of 90 Degree
+Rotations
+The Vaccum Device
+
+--- Page 3 ---
+The enemy capture and release system similarly gets affected by the new introduction of this
+360░ movement across the rotational axis. The enemies now get shot out during single shot and
+vacuum burst as a projectile with respect to angle of elevation from the ground.
+DynamEnemies
+It produces enemies dynamically till it is
+destroyed by repeated enemy releases
+onto it. The enemy production should be
+on runtime, no predestined filled data
+structures should be maintained. 
+E N E M Y  C A P T U R E  A N D 
+R E L E A S E
+The Enemy capture system is now fully dynamic in nature with no caps. It should still follow the
+last enemy to be captured, as the one to be released first rule; however, the memory allocation
+should strictly be dynamic, meaning every captured enemy would cause the withholding data
+structure to be resized appropriately to fit exactly the number of enemies. When no enemy is
+being stored; it should waste no memory, allocating none to it.
+The Cloud
+The cloud could move up and down and
+hold the dynamic enemy producer on
+top of it, once the producer is destroyed,
+it can act as a platform for the player as
+well as enemies.
+N E W  G A M E   O B J E C T S
+py : Traceback (most recent call last):
+At C:\Users\usama\AppData\Local\Temp\ps-script-67fdb7d6-0b5f-444d-95fd-d8cea4b3dc74.ps1:84 char:1
++ py -c "
++ ~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<string>", line 15, in <module>
+    print(page.get_text())
+    ~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\usama\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u25cf' in position 47: character maps to <undefined>
+
+--- Page 4 ---
+B O S S   L E V E L
+This is where you come face to face
+with the final Octopus Boss.
+Its main offence is to dynamically
+spawn its minions in batches.
+The only way for you to get an offence
+on it is to capture and release the
+minions onto its head. 
+It keeps on producing more and more
+minions until itÆs destroyed. 
+The same resizing logic will apply here
+as well. 
+Its tentacles appear in a random
+position on the screen for a random
+interval of time. Note that the
+withholding data structure for the
+tentacles would be identical to the
+data structure of captured enemies in
+terms of resizing.
+Any contact with the octopus or its
+tentacles or itÆs minions will result in a
+life lost.
+Another interesting thing that differs
+vastly from the original gameplay is
+the fact that while the minion is
+captured and released, and is in
+rolling state; during that if it hits a
+tentacle of the octopus, it will be
+reborn at that exact same spot.
+
+--- Page 5 ---
+ENEMY FOLLOWING
+When the octopus is down to 2 health
+and thus, is in the angry state all its
+minions would activate their Following
+Mode and follow the player around the
+level in real time.
+BALL BREAKER
+POWER-UP
+Once activated, every enemy that is captured
+and released, when hits a wall will reflect and
+upon reflection the ball will split in half with
+one ball having double the speed of the other
+original speed, and the other having half the
+speed of the original speed.
+PAUSE AND RELOAD
+The game should implement a full fledged
+pausing and reloading system, enabling
+real time progress reload from the
+previous instance of the game.
+Note: It is expected that when a game is
+paused, the game is closed, and then
+reopened, it should have an option to
+reload the pause state and when
+reloaded, it should run from where it was
+paused/saved
+DYNAMIC RESIZING OF
+LEVEL
+Before the start of the Boss Level, the number of
+rows and columns of the map should be
+increased by a factor of 1.5 and the ,individual
+tile size should be decreased by an appropriate
+factor to now fit in the greater number of tiles in
+the same window size.
+N E W  G A M E   M E C H A N I C S
+
+--- Page 6 ---
+Menu
+The game should have an intractable menu where the player can choose options
+of which level to play, resume previously saved game or view controls etc
+Leaderboard
+You should implement a leader board that updates the high scores after every
+game, along with the playerÆs name. The top 7 scores should be displayed in
+descending order.
+B O N U S 
+None of the bonuses will be marked if the core-game mechanics are not
+implemented fully
+Hit Boxes
+Additional marks will be awarded for
+implementing accurate hit boxes. For full
+marks in this category implement pixel
+perfect collision.
+Boss Level Bonus
+During the Boss Level, when the health of the octopus is decreased to 2 bars, it
+should become angry and the water level will rise carrying the octopus higher and
+the minionsÆ size would be increased. 
+Note that in the angry state of the octopus itÆs colour and appearance would
+change and the design of the appearance is left to you in the name of creative
+freedom.
+
+--- Page 7 ---
+Water Animation
+If you intend to get bonus marks, in the Boss Level, you are supposed to be
+implementing real time animations for each of the water tiles using 2D Perlin noise
+(Refer to the links in Assignment 3: Bonus Question)
+Bonus Power Up (Boss Level Only)
+Once activated, the player will be able to destroy individual tiles in the levels using
+the vacuum. This power up should last between 7 to 10 seconds and can be activated
+only by capturing 3 minions in a row and releasing them onto an additional 3 minions
+without taking any damage.
+Rewind
+Upon every enemy kill there will be a 10% chance that it drops a ôRewind tokenö
+which when activated will rewind the game by 10 seconds.
+Note: The sprite for the Rewind Token can be taken from anywhere on the internet
+Soft tiles
+In the boss level the tiles become fluid like and when a player stays still on a tile
+for more than 5 seconds, it starts to sink in and when it has sunk a 20% of its
+height the sinking speed would double.
+BlackOut
+There is a 30% chance that at the start of the Level 1, a black out has occurred
+which results in a torch being used as a lone illumination source right above the
+head of the player and the stuff only in the field of view of the torch would be
+illuminated.
+Level 0
+Implement a Level 0 that teaches the player how to actually play the game in real-
+time using a very basic setup of tiles and a few enemies and instructions written in the
+background of the level itself.
+This level should teach controls for the game by enforcing such a level design that
+demands the player to perform a certain action and when that action is performed
+only then the player can advance forward.
+
+--- Page 8 ---
+Goodbye from Team PF - BS CS Fall 2025
+Hope that ragra was worth it!
+ThatÆs ALL
+Folks!
+T H I S  T I M E  A R O U N D  F R 
+Click here
+
+================================================================================
+e:\Tumble pop\allowed SFML.pdf
+================================================================================
+--- Page 1 ---
