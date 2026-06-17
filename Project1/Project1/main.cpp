@@ -12,8 +12,8 @@ using namespace std;
 // CONSTANTS
 // =====================================================================
 const int CELL_SIZE  = 64;
-const int MAP_ROWS   = 30;
-const int MAP_COLS   = 40;
+const int MAP_ROWS   = 50;
+const int MAP_COLS   = 80;
 const int SCREEN_W   = 1280;
 const int SCREEN_H   = 960;
 const int WORLD_W    = MAP_COLS * CELL_SIZE;
@@ -27,11 +27,11 @@ const float PLAYER_SCALE      = 2.0f;
 
 // Player hitbox offsets (from sprite top-left, in scaled-sprite pixels)
 const int P_HB_OX = 8;
-const int P_HB_OY = 4;
+const int P_HB_OY = 8;
 const int P_HB_W  = 48;
 const int P_HB_H  = 56;
 
-const int MAX_ANIM_FRAMES = 10;
+const int MAX_ANIM_FRAMES = 12;
 const int MAX_ENEMIES     = 25;
 const int MAX_PROJECTILES = 10;
 const int MAX_CAPTURED    = 5;   // Level 2 cap; Level 1 uses get_max_captured()
@@ -316,123 +316,151 @@ void carve_platform(char** lvl, int row, int c0, int c1, char tile)
     for (int c = c0; c <= c1; ++c) lvl[row][c] = tile;
 }
 
+// Carve a vertical strip of solid tiles with periodic gaps (for pillars/towers).
+void carve_pillar(char** lvl, int col, int r0, int r1, int gapEvery)
+{
+    if (col < 1 || col >= MAP_COLS - 1) return;
+    if (r0 > r1) { int t = r0; r0 = r1; r1 = t; }
+    for (int r = r0; r <= r1; ++r)
+    {
+        if (r < 1 || r >= MAP_ROWS - 1) continue;
+        if (gapEvery > 1 && (r - r0) % gapEvery == gapEvery - 1) continue;
+        lvl[r][col] = '#';
+    }
+}
+
+// A flight of one-way ledges climbing diagonally. Each ledge is `len` wide,
+// stepping `dCol` columns and `dRow` rows (negative dRow climbs upward).
+void carve_stairs(char** lvl, int startRow, int startCol, int len,
+                  int dRow, int dCol, int steps)
+{
+    int r = startRow, c = startCol;
+    for (int i = 0; i < steps; ++i)
+    {
+        carve_platform(lvl, r, c, c + len - 1, '-');
+        r += dRow;
+        c += dCol;
+    }
+}
+
 void generate_level_layout(char** lvl, int levelIndex)
 {
     for (int r = 0; r < MAP_ROWS; ++r)
         for (int c = 0; c < MAP_COLS; ++c)
             lvl[r][c] = '.';
 
+    // Outer border (thick so the world feels framed)
     for (int c = 0; c < MAP_COLS; ++c)
     {
         lvl[0][c] = '#';
+        lvl[1][c] = '#';
         lvl[MAP_ROWS - 1][c] = '#';
+        lvl[MAP_ROWS - 2][c] = '#';
     }
     for (int r = 0; r < MAP_ROWS; ++r)
     {
         lvl[r][0] = '#';
+        lvl[r][1] = '#';
         lvl[r][MAP_COLS - 1] = '#';
+        lvl[r][MAP_COLS - 2] = '#';
     }
 
     if (levelIndex == 0)
     {
-        // Level 1: better flow, 3 routes, safe spawn pocket.
+        // ---- LEVEL 1: "Ruined Ascent" ------------------------------------
+        // Solid ground band.
         carve_platform(lvl, MAP_ROWS - 3, 1, MAP_COLS - 2, '#');
         carve_platform(lvl, MAP_ROWS - 4, 1, MAP_COLS - 2, '#');
 
-        // Safe spawn pocket (left-bottom)
-        carve_platform(lvl, MAP_ROWS - 7, 2, 9, '-');
-        for (int r = MAP_ROWS - 10; r < MAP_ROWS - 4; ++r)
-            lvl[r][10] = '#';
+        // Cosy spawn ledge bottom-left.
+        carve_platform(lvl, MAP_ROWS - 7, 3, 12, '-');
+        carve_platform(lvl, MAP_ROWS - 11, 4, 10, '-');
 
-        // Central “staircase” route (alternating ledges)
-        carve_platform(lvl, MAP_ROWS - 8, 12, 18, '-');
-        carve_platform(lvl, MAP_ROWS - 11, 15, 22, '-');
-        carve_platform(lvl, MAP_ROWS - 14, 12, 18, '-');
-        carve_platform(lvl, MAP_ROWS - 17, 15, 23, '-');
-        carve_platform(lvl, MAP_ROWS - 20, 12, 20, '-');
-        carve_platform(lvl, MAP_ROWS - 23, 16, 25, '-');
+        // Left ascending staircase (one-way, jump up / drop down).
+        carve_stairs(lvl, MAP_ROWS - 8, 14, 6, -3, 2, 6);
 
-        // Right “bridge” route (longer platforms)
-        carve_platform(lvl, MAP_ROWS - 9, 26, 37, '-');
-        carve_platform(lvl, MAP_ROWS - 13, 24, 35, '-');
-        carve_platform(lvl, MAP_ROWS - 17, 27, 38, '-');
-        carve_platform(lvl, MAP_ROWS - 21, 25, 36, '-');
+        // Central floating islands.
+        carve_platform(lvl, MAP_ROWS - 10, 30, 40, '-');
+        carve_platform(lvl, MAP_ROWS - 14, 34, 45, '-');
+        carve_platform(lvl, MAP_ROWS - 18, 30, 41, '-');
+        carve_platform(lvl, MAP_ROWS - 22, 35, 46, '-');
+        carve_platform(lvl, MAP_ROWS - 26, 31, 42, '-');
 
-        // Top loop connector
-        carve_platform(lvl, 5, 8, 18, '-');
-        carve_platform(lvl, 5, 22, 32, '-');
-        carve_platform(lvl, 8, 14, 26, '-');
+        // Right long-bridge route descending.
+        carve_stairs(lvl, MAP_ROWS - 9, 50, 9, -3, 3, 5);
 
-        // Decorative columns to frame areas (solid, not too blocky)
-        for (int r = 6; r < MAP_ROWS - 4; ++r)
-        {
-            if (r % 4 != 0) lvl[r][3] = '#';
-            if (r % 4 == 2) lvl[r][MAP_COLS - 4] = '#';
-        }
+        // Far-right tower with one-way landings.
+        carve_pillar(lvl, 66, 8, MAP_ROWS - 5, 4);
+        carve_platform(lvl, MAP_ROWS - 12, 67, 76, '-');
+        carve_platform(lvl, MAP_ROWS - 17, 67, 76, '-');
+        carve_platform(lvl, MAP_ROWS - 22, 67, 76, '-');
+
+        // Sky-loop connectors across the top.
+        carve_platform(lvl, 6, 10, 24, '-');
+        carve_platform(lvl, 6, 30, 48, '-');
+        carve_platform(lvl, 6, 54, 70, '-');
+        carve_platform(lvl, 10, 20, 36, '-');
+        carve_platform(lvl, 10, 44, 60, '-');
+
+        // A couple of framing pillars (solid, sparse).
+        carve_pillar(lvl, 26, MAP_ROWS - 16, MAP_ROWS - 5, 3);
+        carve_pillar(lvl, 48, MAP_ROWS - 20, MAP_ROWS - 5, 4);
     }
     else if (levelIndex == 1)
     {
-        // Level 2: wide traversal + vertical play, less “samey”.
+        // ---- LEVEL 2: "Sky Vaults" --------------------------------------
         carve_platform(lvl, MAP_ROWS - 3, 1, MAP_COLS - 2, '#');
+        carve_platform(lvl, MAP_ROWS - 4, 1, MAP_COLS - 2, '#');
 
-        // Three big bands (left/mid/right) with offsets.
-        carve_platform(lvl, 6, 3, 14, '-');
-        carve_platform(lvl, 6, 18, 28, '-');
-        carve_platform(lvl, 6, 31, 36, '-');
-
-        carve_platform(lvl, 10, 6, 17, '-');
-        carve_platform(lvl, 10, 21, 33, '-');
-
-        carve_platform(lvl, 14, 4, 12, '-');
-        carve_platform(lvl, 14, 16, 26, '-');
-        carve_platform(lvl, 14, 29, 37, '-');
-
-        carve_platform(lvl, 18, 7, 20, '-');
-        carve_platform(lvl, 18, 24, 36, '-');
-
-        carve_platform(lvl, 22, 5, 14, '-');
-        carve_platform(lvl, 22, 18, 30, '-');
-
-        // Solid “islands” that act as anchors
-        carve_platform(lvl, MAP_ROWS - 8, 4, 11, '#');
-        carve_platform(lvl, MAP_ROWS - 12, 28, 36, '#');
-
-        // Two columns with gaps (so it’s not just walls)
-        for (int r = 7; r < MAP_ROWS - 3; ++r)
+        // Dense lattice of staggered one-way ledges across the whole map.
+        for (int band = 0; band < 9; ++band)
         {
-            if (r % 5 != 0) lvl[r][16] = '#';
-            if (r % 5 == 2) lvl[r][29] = '#';
+            int row = 7 + band * 4;
+            int off = (band % 2 == 0) ? 4 : 12;
+            for (int c = off; c < MAP_COLS - 6; c += 18)
+                carve_platform(lvl, row, c, c + 10, '-');
         }
+
+        // Solid anchor islands.
+        carve_platform(lvl, MAP_ROWS - 9, 6, 16, '#');
+        carve_platform(lvl, MAP_ROWS - 13, 30, 42, '#');
+        carve_platform(lvl, MAP_ROWS - 11, 58, 70, '#');
+
+        // Two columns with gaps, splitting the arena into vaults.
+        carve_pillar(lvl, 28, 6, MAP_ROWS - 5, 5);
+        carve_pillar(lvl, 52, 6, MAP_ROWS - 5, 5);
     }
     else
     {
-        // Level 3: Boss arena — wide floor + ring of one-way platforms.
+        // ---- LEVEL 3: Boss Arena ----------------------------------------
         carve_platform(lvl, MAP_ROWS - 3, 2, MAP_COLS - 3, '#');
         carve_platform(lvl, MAP_ROWS - 4, 2, MAP_COLS - 3, '#');
 
-        // Platform ring
-        carve_platform(lvl, MAP_ROWS - 8, 6, 14, '-');
-        carve_platform(lvl, MAP_ROWS - 8, 18, 26, '-');
-        carve_platform(lvl, MAP_ROWS - 8, 30, 37, '-');
+        // Tiered ring of one-way platforms to dodge around the boss.
+        carve_platform(lvl, MAP_ROWS - 9,  8, 20, '-');
+        carve_platform(lvl, MAP_ROWS - 9, 34, 46, '-');
+        carve_platform(lvl, MAP_ROWS - 9, 60, 72, '-');
 
-        carve_platform(lvl, MAP_ROWS - 13, 9, 16, '-');
-        carve_platform(lvl, MAP_ROWS - 13, 23, 30, '-');
+        carve_platform(lvl, MAP_ROWS - 15, 16, 28, '-');
+        carve_platform(lvl, MAP_ROWS - 15, 52, 64, '-');
 
-        carve_platform(lvl, MAP_ROWS - 18, 12, 18, '-');
-        carve_platform(lvl, MAP_ROWS - 18, 21, 27, '-');
+        carve_platform(lvl, MAP_ROWS - 21, 26, 38, '-');
+        carve_platform(lvl, MAP_ROWS - 21, 42, 54, '-');
 
-        // Side walls with “teeth”
+        carve_platform(lvl, MAP_ROWS - 27, 34, 46, '-');
+
+        // Side walls with "teeth".
         for (int r = 6; r < MAP_ROWS - 4; ++r)
         {
-            if (r % 2 == 0) lvl[r][2] = '#';
-            if (r % 2 == 1) lvl[r][MAP_COLS - 3] = '#';
+            if (r % 2 == 0) lvl[r][3] = '#';
+            if (r % 2 == 1) lvl[r][MAP_COLS - 4] = '#';
         }
     }
 }
 
 // Enemy counts per level (ghosts, skeletons) - Phase 1 PDF specs
-const int LEVEL_GHOST_COUNT[MAX_LEVELS]    = { 8, 4, 0 };
-const int LEVEL_SKELETON_COUNT[MAX_LEVELS] = { 4, 9, 0 };
+const int LEVEL_GHOST_COUNT[MAX_LEVELS]    = { 12, 7, 0 };
+const int LEVEL_SKELETON_COUNT[MAX_LEVELS] = {  6, 12, 0 };
 
 // Capture capacity per level (Phase 1: 3 on Level 1, 5 on Level 2)
 int get_max_captured(int levelIndex)
@@ -652,6 +680,12 @@ void draw_level(RenderWindow& window, char** lvl,
                 Sprite& bgSprite, Sprite& blockSprite, Sprite& platformSprite,
                 int rows, int cols, int cell_size, float camX, float camY)
 {
+    // Parallax backdrop (moves a fraction of the camera, clamped to edges).
+    float bgOX = -camX * 0.10f;
+    float bgOY = -camY * 0.10f;
+    if (bgOX < -520.0f) bgOX = -520.0f; if (bgOX > 0.0f) bgOX = 0.0f;
+    if (bgOY < -420.0f) bgOY = -420.0f; if (bgOY > 0.0f) bgOY = 0.0f;
+    bgSprite.setPosition(bgOX, bgOY);
     window.draw(bgSprite);
     int firstCol = (int)(camX / cell_size) - 1;
     int lastCol  = firstCol + (SCREEN_W / cell_size) + 3;
@@ -844,86 +878,43 @@ bool aabb(float x1, float y1, int w1, int h1,
 
 // =====================================================================
 // PLAYER ANIMATION INIT
-// Spritesheet: Assets/Sprites/download.png  (1152 x 413)
-// IntRects derived from alpha bounding boxes in each frame column.
-// Character faces LEFT; horizontal flip uses negative width in get_current_frame.
+// Spritesheet: Assets/Sprites/players.png  (384 x 256), exact 32x32 grid.
+// Rows 0..3 = yellow popper, rows 4..7 = green popper (baseY = charIndex*128).
+//   r+0 Idle(11)  r+1 Run(12)  r+2 Jump(c0) Fall(c1) DoubleJump(c2..7)  r+3 Hit(7)
+// Characters face LEFT; horizontal flip uses negative width in get_current_frame.
 // =====================================================================
 
-void init_player_animations(Player& p)
+const int PCELL = 32;   // player frame cell size on the sheet
+
+void set_strip(Animation& a, int baseY, int row, int startCol,
+               int count, float dur)
 {
-    // --- P_IDLE ---
-    p.anims[PlayerAnimState::P_IDLE].frameCount    = 2;
-    p.anims[PlayerAnimState::P_IDLE].frameDuration = 0.5f;
-    set_frame(p.anims[PlayerAnimState::P_IDLE], 0, 185, 42, 31, 39);
-    set_frame(p.anims[PlayerAnimState::P_IDLE], 1, 220, 42, 31, 39);
+    a.frameCount    = count;
+    a.frameDuration = dur;
+    for (int i = 0; i < count; i++)
+        set_frame(a, i, (startCol + i) * PCELL, baseY + row * PCELL,
+                  PCELL, PCELL);
+}
 
-    // --- P_WALK ---
-    p.anims[PlayerAnimState::P_WALK].frameCount    = 5;
-    p.anims[PlayerAnimState::P_WALK].frameDuration = 0.1f;
-    set_frame(p.anims[PlayerAnimState::P_WALK], 0, 253, 42, 31, 39);
-    set_frame(p.anims[PlayerAnimState::P_WALK], 1, 286, 42, 31, 39);
-    set_frame(p.anims[PlayerAnimState::P_WALK], 2, 319, 42, 31, 39);
-    set_frame(p.anims[PlayerAnimState::P_WALK], 3, 354, 39, 31, 41);
-    set_frame(p.anims[PlayerAnimState::P_WALK], 4, 387, 39, 31, 42);
-
-    // --- P_JUMP ---
-    p.anims[PlayerAnimState::P_JUMP].frameCount    = 2;
-    p.anims[PlayerAnimState::P_JUMP].frameDuration = 0.15f;
-    set_frame(p.anims[PlayerAnimState::P_JUMP], 0,  20, 85, 32, 45);
-    set_frame(p.anims[PlayerAnimState::P_JUMP], 1,  68, 85, 33, 43);
-
-    // --- P_FALL ---
-    p.anims[PlayerAnimState::P_FALL].frameCount    = 2;
-    p.anims[PlayerAnimState::P_FALL].frameDuration = 0.2f;
-    set_frame(p.anims[PlayerAnimState::P_FALL], 0, 118, 85, 32, 42);
-    set_frame(p.anims[PlayerAnimState::P_FALL], 1, 170, 85, 29, 37);
-
-    // --- P_VACUUM_RIGHT ---
-    p.anims[PlayerAnimState::P_VACUUM_RIGHT].frameCount    = 4;
-    p.anims[PlayerAnimState::P_VACUUM_RIGHT].frameDuration = 0.1f;
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_RIGHT], 0, 422, 39, 31, 41);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_RIGHT], 1, 455, 39, 31, 42);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_RIGHT], 2, 490, 39, 31, 42);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_RIGHT], 3, 525, 31, 31, 42);
-
-    // --- P_VACUUM_LEFT: same frames, flipped at draw time ---
-    p.anims[PlayerAnimState::P_VACUUM_LEFT].frameCount    = 4;
-    p.anims[PlayerAnimState::P_VACUUM_LEFT].frameDuration = 0.1f;
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_LEFT], 0, 422, 39, 31, 41);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_LEFT], 1, 455, 39, 31, 42);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_LEFT], 2, 490, 39, 31, 42);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_LEFT], 3, 525, 31, 31, 42);
-
-    // --- P_VACUUM_UP ---
-    p.anims[PlayerAnimState::P_VACUUM_UP].frameCount    = 2;
-    p.anims[PlayerAnimState::P_VACUUM_UP].frameDuration = 0.12f;
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_UP], 0, 560, 44, 31, 37);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_UP], 1, 595, 46, 31, 35);
-
-    // --- P_VACUUM_DOWN ---
-    p.anims[PlayerAnimState::P_VACUUM_DOWN].frameCount    = 2;
-    p.anims[PlayerAnimState::P_VACUUM_DOWN].frameDuration = 0.12f;
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_DOWN], 0, 632, 39, 26, 40);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_DOWN], 1, 664, 40, 31, 39);
-
-    // --- P_SHOOT ---
-    p.anims[PlayerAnimState::P_SHOOT].frameCount    = 3;
-    p.anims[PlayerAnimState::P_SHOOT].frameDuration = 0.1f;
-    set_frame(p.anims[PlayerAnimState::P_SHOOT], 0, 739, 34, 34, 47);
-    set_frame(p.anims[PlayerAnimState::P_SHOOT], 1, 782, 35, 37, 46);
-    set_frame(p.anims[PlayerAnimState::P_SHOOT], 2, 834, 36, 29, 45);
-
-    // --- P_HURT ---
-    p.anims[PlayerAnimState::P_HURT].frameCount    = 2;
-    p.anims[PlayerAnimState::P_HURT].frameDuration = 0.15f;
-    set_frame(p.anims[PlayerAnimState::P_HURT], 0, 732, 90, 38, 40);
-    set_frame(p.anims[PlayerAnimState::P_HURT], 1, 784, 86, 40, 44);
+void init_player_animations(Player& p, int charIndex = 0)
+{
+    int baseY = charIndex * 128;   // 0 = yellow, 1 = green
+    set_strip(p.anims[PlayerAnimState::P_IDLE],         baseY, 0, 0, 11, 0.09f);
+    set_strip(p.anims[PlayerAnimState::P_WALK],         baseY, 1, 0, 12, 0.055f);
+    set_strip(p.anims[PlayerAnimState::P_JUMP],         baseY, 2, 0,  1, 0.20f);
+    set_strip(p.anims[PlayerAnimState::P_FALL],         baseY, 2, 1,  1, 0.20f);
+    set_strip(p.anims[PlayerAnimState::P_VACUUM_RIGHT], baseY, 0, 0, 11, 0.09f);
+    set_strip(p.anims[PlayerAnimState::P_VACUUM_LEFT],  baseY, 0, 0, 11, 0.09f);
+    set_strip(p.anims[PlayerAnimState::P_VACUUM_UP],    baseY, 0, 0, 11, 0.09f);
+    set_strip(p.anims[PlayerAnimState::P_VACUUM_DOWN],  baseY, 0, 0, 11, 0.09f);
+    set_strip(p.anims[PlayerAnimState::P_SHOOT],        baseY, 2, 2,  6, 0.07f);
+    set_strip(p.anims[PlayerAnimState::P_HURT],         baseY, 3, 0,  7, 0.08f);
 }
 
 void init_player(Player& p)
 {
-    p.x          = 2.0f * CELL_SIZE;
-    p.y          = (float)((MAP_ROWS - 2) * CELL_SIZE - P_HB_OY - P_HB_H);
+    p.x          = 4.0f * CELL_SIZE;
+    p.y          = (float)((MAP_ROWS - 4) * CELL_SIZE - P_HB_OY - P_HB_H);
     p.vx         = 0.0f;
     p.vy         = 0.0f;
     p.onGround   = true;
@@ -1107,7 +1098,7 @@ int spawn_enemies(Enemy enemies[], int levelIndex,
     int gSpacing = (MAP_COLS - 2) / (gc + 1);
     if (gSpacing < 1) gSpacing = 1;
 
-    int rows4[4] = { 4, 10, 16, 22 };
+    int rows4[4] = { 6, 16, 26, 36 };
     for (int i = 0; i < gc && count < MAX_ENEMIES; i++)
     {
         int col = 1 + gSpacing * (i + 1);
@@ -1119,7 +1110,7 @@ int spawn_enemies(Enemy enemies[], int levelIndex,
                    ghostTex, skelTex, minionTex);
     }
 
-    int sRows[4] = { 8, 14, 20, 25 };
+    int sRows[4] = { 10, 20, 30, 40 };
     int sSpacing = (MAP_COLS - 2) / (sc + 1);
     if (sSpacing < 1) sSpacing = 1;
 
@@ -1262,8 +1253,8 @@ void update_tentacles(Tentacle tentacles[], int maxTentacles,
 
 void reset_player_for_level(Player& player)
 {
-    player.x             = 2.0f * CELL_SIZE;
-    player.y             = (float)((MAP_ROWS - 2) * CELL_SIZE - P_HB_OY - P_HB_H);
+    player.x             = 4.0f * CELL_SIZE;
+    player.y             = (float)((MAP_ROWS - 4) * CELL_SIZE - P_HB_OY - P_HB_H);
     player.vx            = 0.0f;
     player.vy            = 0.0f;
     player.onGround      = true;
@@ -1581,7 +1572,7 @@ int main()
     bgTex.loadFromFile    ("Assets/Sprites/bg.png");
     blockTex.loadFromFile ("Assets/Sprites/block1.png");
     pillarTex.loadFromFile("Assets/Sprites/pillar.png");
-    playerTex.loadFromFile("Assets/Sprites/download.png");
+    playerTex.loadFromFile("Assets/Sprites/players.png");
     ghostTex.loadFromFile ("Assets/Sprites/ghost.png");
     skelTex.loadFromFile  ("Assets/Sprites/Skeleton.png");
     lifeTex.loadFromFile  ("Assets/Sprites/life.png");
@@ -1603,10 +1594,12 @@ int main()
     // ------------------------------------------------------------------
     // SPRITES
     // ------------------------------------------------------------------
+    // Scaled slightly larger than the screen so it can parallax-scroll
+    // without revealing its edges.
     Sprite bgSprite;
     bgSprite.setTexture(bgTex);
-    bgSprite.setScale((float)SCREEN_W / (float)bgTex.getSize().x,
-                      (float)SCREEN_H / (float)bgTex.getSize().y);
+    bgSprite.setScale((float)(SCREEN_W + 520) / (float)bgTex.getSize().x,
+                      (float)(SCREEN_H + 420) / (float)bgTex.getSize().y);
 
     Sprite menuBgSprite;
     menuBgSprite.setTexture(menuBgTex);
@@ -1658,38 +1651,93 @@ int main()
     levelText.setFillColor(Color(200, 200, 255));
     levelText.setPosition(SCREEN_W / 2.0f - 60.0f, 8.0f);
 
+    // ---- SELECTION SCREEN UI ----------------------------------------
+    auto centerText = [](Text& t, float cx, float y)
+    {
+        FloatRect b = t.getLocalBounds();
+        t.setOrigin(b.left + b.width / 2.0f, b.top + b.height / 2.0f);
+        t.setPosition(cx, y);
+    };
+
     Text menuTitle;
     menuTitle.setFont(hudFont);
-    menuTitle.setCharacterSize(54);
-    menuTitle.setFillColor(Color(255, 240, 120));
-    menuTitle.setPosition(70.0f, 60.0f);
-    menuTitle.setString("TUMBLE POP DELUXE");
+    menuTitle.setCharacterSize(96);
+    menuTitle.setStyle(Text::Bold);
+    menuTitle.setFillColor(Color(255, 238, 130));
+    menuTitle.setString("TUMBLE  POP");
 
-    Text menuText;
-    menuText.setFont(hudFont);
-    menuText.setCharacterSize(24);
-    menuText.setFillColor(Color::White);
-    menuText.setPosition(70.0f, SCREEN_H - 220.0f);
-    menuText.setString("Select Character: Left/Right  |  Start: Enter");
+    Text menuTitleShadow = menuTitle;
+    menuTitleShadow.setFillColor(Color(20, 10, 40, 200));
+
+    Text menuSubtitle;
+    menuSubtitle.setFont(hudFont);
+    menuSubtitle.setCharacterSize(30);
+    menuSubtitle.setFillColor(Color(180, 220, 255));
+    menuSubtitle.setString("D E L U X E   E D I T I O N");
+
+    Text menuPrompt;
+    menuPrompt.setFont(hudFont);
+    menuPrompt.setCharacterSize(34);
+    menuPrompt.setStyle(Text::Bold);
+    menuPrompt.setFillColor(Color::White);
+    menuPrompt.setString("PRESS  ENTER  TO  START");
 
     Text menuControls;
     menuControls.setFont(hudFont);
-    menuControls.setCharacterSize(20);
-    menuControls.setFillColor(Color(220, 220, 255));
-    menuControls.setPosition(70.0f, SCREEN_H - 170.0f);
-    menuControls.setString("Arrows: Move/Jump/Drop  WASD: Vacuum Aim  Space: Suck  E: Shoot  Q: Burst");
+    menuControls.setCharacterSize(19);
+    menuControls.setFillColor(Color(190, 200, 230));
+    menuControls.setString("Arrows: Move / Jump (Up) / Drop (Down)    WASD: Aim Vacuum    Space: Suck    E: Shoot    Q: Burst");
 
-    Text choiceLeft;
-    choiceLeft.setFont(hudFont);
-    choiceLeft.setCharacterSize(28);
-    choiceLeft.setPosition(110.0f, 250.0f);
-    choiceLeft.setString("YELLOW POPPER\nSpeed x1.5\nNormal Vacuum");
+    // Character cards
+    const float CARD_W = 380.0f, CARD_H = 470.0f, CARD_Y = 300.0f;
+    const float cardCX[2] = { 330.0f, 950.0f };   // 0 = yellow, 1 = green
 
-    Text choiceRight;
-    choiceRight.setFont(hudFont);
-    choiceRight.setCharacterSize(28);
-    choiceRight.setPosition(SCREEN_W - 460.0f, 250.0f);
-    choiceRight.setString("GREEN POPPER\nSpeed x1.0\nVacuum x1.2");
+    RectangleShape card[2];
+    for (int i = 0; i < 2; i++)
+    {
+        card[i].setSize(Vector2f(CARD_W, CARD_H));
+        card[i].setOrigin(CARD_W / 2.0f, CARD_H / 2.0f);
+        card[i].setPosition(cardCX[i], CARD_Y + CARD_H / 2.0f);
+        card[i].setFillColor(Color(18, 16, 38, 200));
+    }
+
+    // Character previews (cropped from the player sheet; faces left -> flip)
+    Sprite prevSprite[2];
+    IntRect prevRect[2] = { IntRect(0, 0, 32, 32), IntRect(0, 128, 32, 32) };
+    for (int i = 0; i < 2; i++)
+    {
+        prevSprite[i].setTexture(playerTex);
+        IntRect r = prevRect[i];
+        r.left += r.width; r.width = -r.width;   // face right
+        prevSprite[i].setTextureRect(r);
+        prevSprite[i].setScale(8.0f, 8.0f);
+        prevSprite[i].setOrigin(16.0f, 18.0f);
+        prevSprite[i].setPosition(cardCX[i], CARD_Y + 150.0f);
+    }
+
+    Text cardName[2];
+    const char* cardNameStr[2] = { "YELLOW  POPPER", "GREEN  POPPER" };
+    Color cardAccent[2] = { Color(255, 214, 90), Color(150, 240, 150) };
+    for (int i = 0; i < 2; i++)
+    {
+        cardName[i].setFont(hudFont);
+        cardName[i].setCharacterSize(30);
+        cardName[i].setStyle(Text::Bold);
+        cardName[i].setString(cardNameStr[i]);
+    }
+
+    Text cardStat[2];
+    cardStat[0].setString("SPEED      ****\nVACUUM    **\nA quick, nimble\nbug-buster.");
+    cardStat[1].setString("SPEED      **\nVACUUM    ****\nStrong pull,\nsteady pace.");
+    for (int i = 0; i < 2; i++)
+    {
+        cardStat[i].setFont(hudFont);
+        cardStat[i].setCharacterSize(22);
+        cardStat[i].setFillColor(Color(220, 225, 240));
+        FloatRect b = cardStat[i].getLocalBounds();
+        cardStat[i].setOrigin(b.left + b.width / 2.0f, 0.0f);
+        cardStat[i].setPosition(cardCX[i], CARD_Y + 290.0f);
+    }
 
     Text overlayText;
     overlayText.setFont(hudFont);
@@ -1718,6 +1766,7 @@ int main()
     bool      menuStartReady = true;
     int       selectedCharacter = 0; // 0 yellow, 1 green
     bool      menuSelectReleased = true;
+    float     menuTime          = 0.0f;
 
     // ------------------------------------------------------------------
     // LEVEL GRID
@@ -1786,6 +1835,7 @@ int main()
         // ---- MENU STATE ----
         if (gameState == GameState::GS_MENU)
         {
+            menuTime += dt;
             bool leftSelect = Keyboard::isKeyPressed(Keyboard::Left);
             bool rightSelect = Keyboard::isKeyPressed(Keyboard::Right);
             if ((leftSelect || rightSelect) && menuSelectReleased)
@@ -1806,10 +1856,10 @@ int main()
                 generate_level_layout(lvl, currentLevel);
                 player.score = 0;
                 reset_player_for_level(player);
-                if (selectedCharacter == 0)
-                {
-                    player.vacuumDirX = 1;
-                }
+                player.vacuumDirX = 1;
+                // Load the chosen popper's real frames (yellow row 0 / green row 4).
+                player.sprite.setColor(Color::White);
+                init_player_animations(player, selectedCharacter);
                 clear_enemies(enemies, enemyCount);
                 enemyCount = spawn_enemies(enemies, currentLevel,
                                            ghostTex, skelTex, minionTex);
@@ -1910,7 +1960,8 @@ int main()
             if (!jumpKey) player.jumpReleased = true;
         }
 
-        if (Keyboard::isKeyPressed(Keyboard::Down) && player.onGround)
+        // Hold Down to phase down through one-way platforms (continuous).
+        if (Keyboard::isKeyPressed(Keyboard::Down))
             player.dropTimer = DROP_THROUGH_TIME;
 
         // Vacuum direction (WASD) - default to facing when no key held
@@ -2283,14 +2334,68 @@ int main()
         if (gameState == GameState::GS_MENU)
         {
             window.draw(menuBgSprite);
-            window.draw(startSprite);
-            choiceLeft.setFillColor(selectedCharacter == 0 ? Color(255, 220, 90) : Color(210, 210, 210));
-            choiceRight.setFillColor(selectedCharacter == 1 ? Color(180, 255, 180) : Color(210, 210, 210));
+
+            float pulse = 0.5f + 0.5f * sinf(menuTime * 3.0f);
+
+            // Title with drop shadow + gentle bob
+            float titleY = 110.0f + 6.0f * sinf(menuTime * 1.6f);
+            centerText(menuTitle, SCREEN_W / 2.0f, titleY);
+            centerText(menuTitleShadow, SCREEN_W / 2.0f + 5.0f, titleY + 5.0f);
+            window.draw(menuTitleShadow);
             window.draw(menuTitle);
-            window.draw(menuText);
+            centerText(menuSubtitle, SCREEN_W / 2.0f, 185.0f);
+            window.draw(menuSubtitle);
+
+            // Character cards
+            for (int i = 0; i < 2; i++)
+            {
+                bool sel = (selectedCharacter == i);
+                card[i].setOutlineThickness(sel ? 5.0f : 2.0f);
+                Color oc = cardAccent[i];
+                if (sel)
+                    oc.a = (Uint8)(160 + 95 * pulse);
+                else
+                    oc = Color(90, 95, 130, 180);
+                card[i].setOutlineColor(oc);
+                card[i].setFillColor(sel ? Color(34, 30, 64, 220)
+                                         : Color(16, 14, 30, 190));
+                float lift = sel ? 8.0f : 0.0f;
+                card[i].setPosition(cardCX[i], CARD_Y + CARD_H / 2.0f - lift);
+                window.draw(card[i]);
+
+                // selection glow bar above the card
+                if (sel)
+                {
+                    RectangleShape bar(Vector2f(CARD_W - 40.0f, 6.0f));
+                    bar.setOrigin((CARD_W - 40.0f) / 2.0f, 3.0f);
+                    bar.setPosition(cardCX[i], CARD_Y - 18.0f - lift);
+                    Color bc = cardAccent[i]; bc.a = (Uint8)(140 + 115 * pulse);
+                    bar.setFillColor(bc);
+                    window.draw(bar);
+                }
+
+                prevSprite[i].setColor(sel ? Color::White : Color(155, 155, 170));
+                prevSprite[i].setScale(sel ? 9.0f : 8.0f, sel ? 9.0f : 8.0f);
+                prevSprite[i].setPosition(cardCX[i], CARD_Y + 130.0f - lift);
+                window.draw(prevSprite[i]);
+
+                cardName[i].setFillColor(sel ? cardAccent[i] : Color(170, 175, 195));
+                centerText(cardName[i], cardCX[i], CARD_Y + 272.0f - lift);
+                window.draw(cardName[i]);
+
+                cardStat[i].setPosition(cardCX[i], CARD_Y + 312.0f - lift);
+                window.draw(cardStat[i]);
+            }
+
+            // "VS" between the cards
+            // Pulsing start prompt
+            menuPrompt.setFillColor(Color(255, 255, 255,
+                                          (Uint8)(120 + 135 * pulse)));
+            centerText(menuPrompt, SCREEN_W / 2.0f, SCREEN_H - 110.0f);
+            window.draw(menuPrompt);
+
+            centerText(menuControls, SCREEN_W / 2.0f, SCREEN_H - 55.0f);
             window.draw(menuControls);
-            window.draw(choiceLeft);
-            window.draw(choiceRight);
         }
         else
         {
