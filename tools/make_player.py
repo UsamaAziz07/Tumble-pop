@@ -1,5 +1,10 @@
-"""Compose a pixel-perfect player spritesheet from the CC0 Pixel Adventure
-'Ninja Frog' (by Pixel Frog, https://pixelfrog-assets.itch.io/pixel-adventure-1).
+"""Compose a pixel-perfect player spritesheet from CC0 'Pixel Adventure'
+characters (by Pixel Frog, https://pixelfrog-assets.itch.io/pixel-adventure-1).
+
+To make the poppers look cooler than the old frog, both heroes are now the
+sleek cyber 'Virtual Guy', recoloured as a gold (Yellow Popper) and an emerald
+(Green Popper) palette swap. Recolouring is a per-pixel HSV hue-set on the
+coloured pixels only, so outlines, the visor glass and shading are preserved.
 
 Output: Assets/Sprites/players.png  (RGBA, exact 32x32 grid)
 Layout (cell = 32x32):
@@ -14,16 +19,17 @@ Frames are flipped horizontally so the character faces LEFT, matching the
 engine convention (get_current_frame negates width when facingRight).
 """
 import os
+import colorsys
 from PIL import Image
 
 CELL = 32
-SRC = os.path.join(os.path.dirname(__file__), "pa", "ninja")
+PA = os.path.join(os.path.dirname(__file__), "pa")
 OUT = os.path.join(os.path.dirname(__file__), "..",
                    "Project1", "Project1", "Assets", "Sprites", "players.png")
 
 
-def load_frames(name):
-    im = Image.open(os.path.join(SRC, name + ".png")).convert("RGBA")
+def load_frames(char_dir, name):
+    im = Image.open(os.path.join(PA, char_dir, name + ".png")).convert("RGBA")
     n = im.size[0] // CELL
     out = []
     for i in range(n):
@@ -33,45 +39,33 @@ def load_frames(name):
     return out
 
 
-def recolor_yellow(frame):
-    """Shift the frog's green/teal body toward warm yellow, pixel-exact."""
+def recolor(frame, hue_deg, sat_boost=1.1):
+    """Set the hue of clearly-coloured pixels to `hue_deg` (keeping their
+    saturation/value), leaving near-grey pixels (outlines, visor glass) alone.
+    Pixel-exact, no blurring."""
     px = frame.load()
     w, h = frame.size
+    hue = hue_deg / 360.0
     for y in range(h):
         for x in range(w):
             r, g, b, a = px[x, y]
             if a == 0:
                 continue
-            mx, mn = max(r, g, b), min(r, g, b)
-            # Only retint colored (non-grey) pixels that lean green/cyan.
-            if mx - mn > 18 and g >= r:
-                # Map green-dominant -> yellow: pull red up to green, drop blue.
-                nr = min(255, int(g * 0.95 + 40))
-                ng = min(255, int(g * 0.92 + 30))
-                nb = int(b * 0.35)
-                px[x, y] = (nr, ng, nb, a)
+            hh, ss, vv = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
+            if ss > 0.15:
+                hh = hue
+                ss = min(1.0, ss * sat_boost)
+            nr, ng, nb = colorsys.hsv_to_rgb(hh, ss, vv)
+            px[x, y] = (int(nr * 255), int(ng * 255), int(nb * 255), a)
     return frame
 
 
-anims = {
-    "idle": load_frames("Idle"),
-    "run":  load_frames("Run"),
-    "jump": load_frames("Jump"),
-    "fall": load_frames("Fall"),
-    "djmp": load_frames("Double_Jump"),
-    "hit":  load_frames("Hit"),
-}
-
-# Body bounding box (union over idle+run) for hitbox tuning.
-minx = miny = 999
-maxx = maxy = 0
-for fr in anims["idle"] + anims["run"]:
-    bb = fr.getbbox()
-    if bb:
-        minx, miny = min(minx, bb[0]), min(miny, bb[1])
-        maxx, maxy = max(maxx, bb[2]), max(maxy, bb[3])
-print("body bbox in cell:", (minx, miny, maxx, maxy),
-      "-> w", maxx - minx, "h", maxy - miny)
+# Both poppers are the cyber 'Virtual Guy'; recoloured to gold / emerald.
+CHARS = [
+    # (source folder, base row, hue in degrees)
+    ("virtual_guy", 0, 48),    # Yellow Popper (gold)
+    ("virtual_guy", 4, 135),   # Green Popper (emerald)
+]
 
 SHEET_W = 12 * CELL
 SHEET_H = 8 * CELL
@@ -83,9 +77,17 @@ def place_row(frames, row, start_col=0):
         sheet.paste(fr, ((start_col + i) * CELL, row * CELL))
 
 
-def build_character(base_row, tint):
+def build_character(char_dir, base_row, hue_deg):
+    anims = {
+        "idle": load_frames(char_dir, "Idle"),
+        "run":  load_frames(char_dir, "Run"),
+        "jump": load_frames(char_dir, "Jump"),
+        "fall": load_frames(char_dir, "Fall"),
+        "djmp": load_frames(char_dir, "Double_Jump"),
+        "hit":  load_frames(char_dir, "Hit"),
+    }
     def t(fr):
-        return recolor_yellow(fr.copy()) if tint else fr
+        return recolor(fr.copy(), hue_deg)
     place_row([t(f) for f in anims["idle"]], base_row + 0)
     place_row([t(f) for f in anims["run"]],  base_row + 1)
     place_row([t(anims["jump"][0])], base_row + 2, 0)
@@ -94,8 +96,8 @@ def build_character(base_row, tint):
     place_row([t(f) for f in anims["hit"]],  base_row + 3)
 
 
-build_character(0, tint=True)   # yellow popper, rows 0..3
-build_character(4, tint=False)  # green popper,  rows 4..7
+for char_dir, base_row, hue_deg in CHARS:
+    build_character(char_dir, base_row, hue_deg)
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 sheet.save(OUT)

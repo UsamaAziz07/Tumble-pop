@@ -365,96 +365,86 @@ void generate_level_layout(char** lvl, int levelIndex)
         lvl[r][MAP_COLS - 2] = '#';
     }
 
+    // Solid ground band (shared by all levels).
+    carve_platform(lvl, MAP_ROWS - 3, 1, MAP_COLS - 2, '#');
+    carve_platform(lvl, MAP_ROWS - 4, 1, MAP_COLS - 2, '#');
+
+    // Every layout below is a connected lattice of one-way ledges: the vertical
+    // gap between stacked ledges is <= 3 rows (a jump clears ~3.7) and there is
+    // always a foothold within reach of each enemy band, so every level is
+    // fully beatable. Layouts were laid out + reachability-verified offline
+    // (see tools/mapcheck.py) and transcribed here verbatim.
     if (levelIndex == 0)
     {
-        // ---- LEVEL 1: "Ruined Ascent" ------------------------------------
-        // Solid ground band.
-        carve_platform(lvl, MAP_ROWS - 3, 1, MAP_COLS - 2, '#');
-        carve_platform(lvl, MAP_ROWS - 4, 1, MAP_COLS - 2, '#');
+        // ---- LEVEL 1: "Ruined Ascent" - terraced temple ziggurat ---------
+        const int bands[][3] = {
+            {44,  3, 22}, {44, 30, 50}, {44, 58, 76},
+            {41, 14, 34}, {41, 46, 66},
+            {38,  4, 24}, {38, 32, 52}, {38, 60, 76},
+            {35, 16, 36}, {35, 48, 68},
+            {32,  4, 22}, {32, 30, 50}, {32, 58, 76},
+            {29, 14, 34}, {29, 46, 66},
+            {26,  4, 24}, {26, 32, 52}, {26, 60, 76},
+            {23, 16, 36}, {23, 48, 68},
+            {20,  4, 22}, {20, 30, 50}, {20, 58, 76},
+            {17, 14, 34}, {17, 46, 66},
+            {14,  6, 26}, {14, 34, 54}, {14, 60, 74},
+            {11, 18, 38}, {11, 48, 68},
+            { 8,  8, 30}, { 8, 40, 62},
+            { 5, 26, 54},
+        };
+        int n = (int)(sizeof(bands) / sizeof(bands[0]));
+        for (int i = 0; i < n; ++i)
+            carve_platform(lvl, bands[i][0], bands[i][1], bands[i][2], '-');
 
-        // Cosy spawn ledge bottom-left.
-        carve_platform(lvl, MAP_ROWS - 7, 3, 12, '-');
-        carve_platform(lvl, MAP_ROWS - 11, 4, 10, '-');
-
-        // Left ascending staircase (one-way, jump up / drop down).
-        carve_stairs(lvl, MAP_ROWS - 8, 14, 6, -3, 2, 6);
-
-        // Central floating islands.
-        carve_platform(lvl, MAP_ROWS - 10, 30, 40, '-');
-        carve_platform(lvl, MAP_ROWS - 14, 34, 45, '-');
-        carve_platform(lvl, MAP_ROWS - 18, 30, 41, '-');
-        carve_platform(lvl, MAP_ROWS - 22, 35, 46, '-');
-        carve_platform(lvl, MAP_ROWS - 26, 31, 42, '-');
-
-        // Right long-bridge route descending.
-        carve_stairs(lvl, MAP_ROWS - 9, 50, 9, -3, 3, 5);
-
-        // Far-right tower with one-way landings.
-        carve_pillar(lvl, 66, 8, MAP_ROWS - 5, 4);
-        carve_platform(lvl, MAP_ROWS - 12, 67, 76, '-');
-        carve_platform(lvl, MAP_ROWS - 17, 67, 76, '-');
-        carve_platform(lvl, MAP_ROWS - 22, 67, 76, '-');
-
-        // Sky-loop connectors across the top.
-        carve_platform(lvl, 6, 10, 24, '-');
-        carve_platform(lvl, 6, 30, 48, '-');
-        carve_platform(lvl, 6, 54, 70, '-');
-        carve_platform(lvl, 10, 20, 36, '-');
-        carve_platform(lvl, 10, 44, 60, '-');
-
-        // A couple of framing pillars (solid, sparse).
-        carve_pillar(lvl, 26, MAP_ROWS - 16, MAP_ROWS - 5, 3);
-        carve_pillar(lvl, 48, MAP_ROWS - 20, MAP_ROWS - 5, 4);
+        // Two short ruined pillars for silhouette (kept reachable).
+        carve_pillar(lvl, 27, 39, 46, 0);
+        carve_pillar(lvl, 52, 39, 46, 0);
     }
     else if (levelIndex == 1)
     {
-        // ---- LEVEL 2: "Sky Vaults" --------------------------------------
-        carve_platform(lvl, MAP_ROWS - 3, 1, MAP_COLS - 2, '#');
-        carve_platform(lvl, MAP_ROWS - 4, 1, MAP_COLS - 2, '#');
-
-        // Dense lattice of staggered one-way ledges across the whole map.
-        for (int band = 0; band < 9; ++band)
-        {
-            int row = 7 + band * 4;
-            int off = (band % 2 == 0) ? 4 : 12;
-            for (int c = off; c < MAP_COLS - 6; c += 18)
-                carve_platform(lvl, row, c, c + 10, '-');
-        }
-
-        // Solid anchor islands.
-        carve_platform(lvl, MAP_ROWS - 9, 6, 16, '#');
-        carve_platform(lvl, MAP_ROWS - 13, 30, 42, '#');
-        carve_platform(lvl, MAP_ROWS - 11, 58, 70, '#');
-
-        // Two columns with gaps, splitting the arena into vaults.
-        carve_pillar(lvl, 28, 6, MAP_ROWS - 5, 5);
-        carve_pillar(lvl, 52, 6, MAP_ROWS - 5, 5);
+        // ---- LEVEL 2: "Sky Vaults" - drifting island clusters ------------
+        const int bands[][3] = {
+            {44,  4, 18}, {44, 28, 40}, {44, 52, 64}, {44, 70, 76},
+            {41, 12, 24}, {41, 44, 56}, {41, 62, 74},
+            {38,  4, 16}, {38, 24, 36}, {38, 50, 62}, {38, 68, 76},
+            {35, 10, 22}, {35, 32, 44}, {35, 56, 68},
+            {32,  4, 16}, {32, 26, 38}, {32, 46, 58}, {32, 66, 76},
+            {29, 12, 24}, {29, 36, 48}, {29, 58, 70},
+            {26,  4, 18}, {26, 28, 40}, {26, 50, 62}, {26, 68, 76},
+            {23, 14, 26}, {23, 40, 52}, {23, 60, 72},
+            {20,  6, 20}, {20, 30, 42}, {20, 52, 64},
+            {17, 16, 28}, {17, 38, 50}, {17, 62, 74},
+            {14,  6, 18}, {14, 28, 40}, {14, 50, 62}, {14, 68, 76},
+            {11, 18, 30}, {11, 42, 54}, {11, 60, 72},
+            { 8,  8, 22}, { 8, 34, 46}, { 8, 56, 68},
+            { 5, 24, 36}, { 5, 46, 58},
+        };
+        int n = (int)(sizeof(bands) / sizeof(bands[0]));
+        for (int i = 0; i < n; ++i)
+            carve_platform(lvl, bands[i][0], bands[i][1], bands[i][2], '-');
     }
     else
     {
-        // ---- LEVEL 3: Boss Arena ----------------------------------------
-        carve_platform(lvl, MAP_ROWS - 3, 2, MAP_COLS - 3, '#');
-        carve_platform(lvl, MAP_ROWS - 4, 2, MAP_COLS - 3, '#');
-
-        // Tiered ring of one-way platforms to dodge around the boss.
-        carve_platform(lvl, MAP_ROWS - 9,  8, 20, '-');
-        carve_platform(lvl, MAP_ROWS - 9, 34, 46, '-');
-        carve_platform(lvl, MAP_ROWS - 9, 60, 72, '-');
-
-        carve_platform(lvl, MAP_ROWS - 15, 16, 28, '-');
-        carve_platform(lvl, MAP_ROWS - 15, 52, 64, '-');
-
-        carve_platform(lvl, MAP_ROWS - 21, 26, 38, '-');
-        carve_platform(lvl, MAP_ROWS - 21, 42, 54, '-');
-
-        carve_platform(lvl, MAP_ROWS - 27, 34, 46, '-');
-
-        // Side walls with "teeth".
-        for (int r = 6; r < MAP_ROWS - 4; ++r)
-        {
-            if (r % 2 == 0) lvl[r][3] = '#';
-            if (r % 2 == 1) lvl[r][MAP_COLS - 4] = '#';
-        }
+        // ---- LEVEL 3: Boss Arena - symmetric balconies to the top -------
+        const int bands[][3] = {
+            {43,  6, 20}, {43, 58, 72},
+            {40, 18, 30}, {40, 48, 60},
+            {37,  6, 18}, {37, 60, 72},
+            {34, 20, 32}, {34, 46, 58},
+            {31,  8, 20}, {31, 58, 70},
+            {28, 22, 34}, {28, 44, 56},
+            {25, 10, 22}, {25, 56, 68},
+            {22, 24, 36}, {22, 42, 54},
+            {19, 14, 26}, {19, 52, 64},
+            {16, 28, 40}, {16, 40, 52},
+            {13, 20, 34}, {13, 44, 58},
+            {10, 32, 46},
+            { 7, 34, 44},
+        };
+        int n = (int)(sizeof(bands) / sizeof(bands[0]));
+        for (int i = 0; i < n; ++i)
+            carve_platform(lvl, bands[i][0], bands[i][1], bands[i][2], '-');
     }
 }
 
@@ -899,16 +889,19 @@ void set_strip(Animation& a, int baseY, int row, int startCol,
 void init_player_animations(Player& p, int charIndex = 0)
 {
     int baseY = charIndex * 128;   // 0 = yellow, 1 = green
-    set_strip(p.anims[PlayerAnimState::P_IDLE],         baseY, 0, 0, 11, 0.09f);
-    set_strip(p.anims[PlayerAnimState::P_WALK],         baseY, 1, 0, 12, 0.055f);
+    // Tuned for a livelier feel: a calm idle breathe, a snappy run, a quick
+    // double-jump-spin used for the shoot/burst, and a fast hurt flinch.
+    set_strip(p.anims[PlayerAnimState::P_IDLE],         baseY, 0, 0, 11, 0.11f);
+    set_strip(p.anims[PlayerAnimState::P_WALK],         baseY, 1, 0, 12, 0.045f);
     set_strip(p.anims[PlayerAnimState::P_JUMP],         baseY, 2, 0,  1, 0.20f);
     set_strip(p.anims[PlayerAnimState::P_FALL],         baseY, 2, 1,  1, 0.20f);
-    set_strip(p.anims[PlayerAnimState::P_VACUUM_RIGHT], baseY, 0, 0, 11, 0.09f);
-    set_strip(p.anims[PlayerAnimState::P_VACUUM_LEFT],  baseY, 0, 0, 11, 0.09f);
-    set_strip(p.anims[PlayerAnimState::P_VACUUM_UP],    baseY, 0, 0, 11, 0.09f);
-    set_strip(p.anims[PlayerAnimState::P_VACUUM_DOWN],  baseY, 0, 0, 11, 0.09f);
-    set_strip(p.anims[PlayerAnimState::P_SHOOT],        baseY, 2, 2,  6, 0.07f);
-    set_strip(p.anims[PlayerAnimState::P_HURT],         baseY, 3, 0,  7, 0.08f);
+    // Vacuuming reuses the run cycle so the popper looks like it's straining.
+    set_strip(p.anims[PlayerAnimState::P_VACUUM_RIGHT], baseY, 1, 0, 12, 0.07f);
+    set_strip(p.anims[PlayerAnimState::P_VACUUM_LEFT],  baseY, 1, 0, 12, 0.07f);
+    set_strip(p.anims[PlayerAnimState::P_VACUUM_UP],    baseY, 1, 0, 12, 0.07f);
+    set_strip(p.anims[PlayerAnimState::P_VACUUM_DOWN],  baseY, 1, 0, 12, 0.07f);
+    set_strip(p.anims[PlayerAnimState::P_SHOOT],        baseY, 2, 2,  6, 0.06f);
+    set_strip(p.anims[PlayerAnimState::P_HURT],         baseY, 3, 0,  7, 0.07f);
 }
 
 void init_player(Player& p)
@@ -1528,7 +1521,7 @@ int get_defeat_score(EnemyType type)
 }
 
 // =====================================================================
-// UNIT TESTS  (run at startup to verify enum classes)
+// UNIT TESTS  (run at startup to verify the state/type wrappers)
 // =====================================================================
 void run_tests()
 {
@@ -1548,6 +1541,17 @@ void run_tests()
     if (string(et.toString()) != "GHOST") throw runtime_error("EnemyType toString failed");
 
     cout << "All tests passed." << endl;
+}
+
+
+// Center a Text horizontally using only allowed Text calls (no setOrigin /
+// getLocalBounds). Width is estimated from the string length and size, which
+// is close enough for our HUD/menu labels.
+void center_text(Text& t, float cx, float y)
+{
+    String s = t.getString();
+    float w = (float)s.getSize() * (float)t.getCharacterSize() * 0.52f;
+    t.setPosition(cx - w * 0.5f, y);
 }
 
 
@@ -1579,6 +1583,8 @@ int main()
     
     menuBgTex.loadFromFile("Assets/Sprites/bgs.png");
     startTex.loadFromFile ("Assets/Sprites/start.png");
+    Texture selectorTex;
+    selectorTex.loadFromFile("Assets/Sprites/selector.png");
     octopusTex.loadFromFile("Assets/Octopus.png");
     minionTex.loadFromFile("Assets/min1.png");
     minionTex2.loadFromFile("Assets/min2.png");
@@ -1652,17 +1658,11 @@ int main()
     levelText.setPosition(SCREEN_W / 2.0f - 60.0f, 8.0f);
 
     // ---- SELECTION SCREEN UI ----------------------------------------
-    auto centerText = [](Text& t, float cx, float y)
-    {
-        FloatRect b = t.getLocalBounds();
-        t.setOrigin(b.left + b.width / 2.0f, b.top + b.height / 2.0f);
-        t.setPosition(cx, y);
-    };
-
+    // (Card panels are baked into the menu background; here we only need
+    //  sprites and text, all drawn with allowed SFML calls.)
     Text menuTitle;
     menuTitle.setFont(hudFont);
     menuTitle.setCharacterSize(96);
-    menuTitle.setStyle(Text::Bold);
     menuTitle.setFillColor(Color(255, 238, 130));
     menuTitle.setString("TUMBLE  POP");
 
@@ -1678,7 +1678,6 @@ int main()
     Text menuPrompt;
     menuPrompt.setFont(hudFont);
     menuPrompt.setCharacterSize(34);
-    menuPrompt.setStyle(Text::Bold);
     menuPrompt.setFillColor(Color::White);
     menuPrompt.setString("PRESS  ENTER  TO  START");
 
@@ -1688,18 +1687,13 @@ int main()
     menuControls.setFillColor(Color(190, 200, 230));
     menuControls.setString("Arrows: Move / Jump (Up) / Drop (Down)    WASD: Aim Vacuum    Space: Suck    E: Shoot    Q: Burst");
 
-    // Character cards
+    // Character cards (panels baked into bgs.png at these exact coords)
     const float CARD_W = 380.0f, CARD_H = 470.0f, CARD_Y = 300.0f;
     const float cardCX[2] = { 330.0f, 950.0f };   // 0 = yellow, 1 = green
 
-    RectangleShape card[2];
-    for (int i = 0; i < 2; i++)
-    {
-        card[i].setSize(Vector2f(CARD_W, CARD_H));
-        card[i].setOrigin(CARD_W / 2.0f, CARD_H / 2.0f);
-        card[i].setPosition(cardCX[i], CARD_Y + CARD_H / 2.0f);
-        card[i].setFillColor(Color(18, 16, 38, 200));
-    }
+    // Selection frame drawn over the chosen card.
+    Sprite selectorSprite;
+    selectorSprite.setTexture(selectorTex);
 
     // Character previews (cropped from the player sheet; faces left -> flip)
     Sprite prevSprite[2];
@@ -1711,8 +1705,6 @@ int main()
         r.left += r.width; r.width = -r.width;   // face right
         prevSprite[i].setTextureRect(r);
         prevSprite[i].setScale(8.0f, 8.0f);
-        prevSprite[i].setOrigin(16.0f, 18.0f);
-        prevSprite[i].setPosition(cardCX[i], CARD_Y + 150.0f);
     }
 
     Text cardName[2];
@@ -1722,7 +1714,6 @@ int main()
     {
         cardName[i].setFont(hudFont);
         cardName[i].setCharacterSize(30);
-        cardName[i].setStyle(Text::Bold);
         cardName[i].setString(cardNameStr[i]);
     }
 
@@ -1734,9 +1725,7 @@ int main()
         cardStat[i].setFont(hudFont);
         cardStat[i].setCharacterSize(22);
         cardStat[i].setFillColor(Color(220, 225, 240));
-        FloatRect b = cardStat[i].getLocalBounds();
-        cardStat[i].setOrigin(b.left + b.width / 2.0f, 0.0f);
-        cardStat[i].setPosition(cardCX[i], CARD_Y + 290.0f);
+        cardStat[i].setPosition(cardCX[i] - 120.0f, CARD_Y + 300.0f);
     }
 
     Text overlayText;
@@ -1858,7 +1847,6 @@ int main()
                 reset_player_for_level(player);
                 player.vacuumDirX = 1;
                 // Load the chosen popper's real frames (yellow row 0 / green row 4).
-                player.sprite.setColor(Color::White);
                 init_player_animations(player, selectedCharacter);
                 clear_enemies(enemies, enemyCount);
                 enemyCount = spawn_enemies(enemies, currentLevel,
@@ -2339,62 +2327,52 @@ int main()
 
             // Title with drop shadow + gentle bob
             float titleY = 110.0f + 6.0f * sinf(menuTime * 1.6f);
-            centerText(menuTitle, SCREEN_W / 2.0f, titleY);
-            centerText(menuTitleShadow, SCREEN_W / 2.0f + 5.0f, titleY + 5.0f);
+            center_text(menuTitleShadow, SCREEN_W / 2.0f + 5.0f, titleY + 5.0f);
+            center_text(menuTitle, SCREEN_W / 2.0f, titleY);
             window.draw(menuTitleShadow);
             window.draw(menuTitle);
-            centerText(menuSubtitle, SCREEN_W / 2.0f, 185.0f);
+            center_text(menuSubtitle, SCREEN_W / 2.0f, 185.0f);
             window.draw(menuSubtitle);
 
-            // Character cards
+            // Glowing frame over the chosen card (panels are baked into the bg)
+            {
+                int i = selectedCharacter;
+                float s = 1.0f + 0.03f * pulse;
+                float sw = (float)selectorTex.getSize().x * s;
+                float sh = (float)selectorTex.getSize().y * s;
+                selectorSprite.setScale(s, s);
+                selectorSprite.setPosition(cardCX[i] - sw / 2.0f,
+                                           CARD_Y + CARD_H / 2.0f - sh / 2.0f - 8.0f);
+                window.draw(selectorSprite);
+            }
+
+            // Character previews + labels
             for (int i = 0; i < 2; i++)
             {
                 bool sel = (selectedCharacter == i);
-                card[i].setOutlineThickness(sel ? 5.0f : 2.0f);
-                Color oc = cardAccent[i];
-                if (sel)
-                    oc.a = (Uint8)(160 + 95 * pulse);
-                else
-                    oc = Color(90, 95, 130, 180);
-                card[i].setOutlineColor(oc);
-                card[i].setFillColor(sel ? Color(34, 30, 64, 220)
-                                         : Color(16, 14, 30, 190));
                 float lift = sel ? 8.0f : 0.0f;
-                card[i].setPosition(cardCX[i], CARD_Y + CARD_H / 2.0f - lift);
-                window.draw(card[i]);
+                float sc   = sel ? 9.0f : 8.0f;
 
-                // selection glow bar above the card
-                if (sel)
-                {
-                    RectangleShape bar(Vector2f(CARD_W - 40.0f, 6.0f));
-                    bar.setOrigin((CARD_W - 40.0f) / 2.0f, 3.0f);
-                    bar.setPosition(cardCX[i], CARD_Y - 18.0f - lift);
-                    Color bc = cardAccent[i]; bc.a = (Uint8)(140 + 115 * pulse);
-                    bar.setFillColor(bc);
-                    window.draw(bar);
-                }
-
-                prevSprite[i].setColor(sel ? Color::White : Color(155, 155, 170));
-                prevSprite[i].setScale(sel ? 9.0f : 8.0f, sel ? 9.0f : 8.0f);
-                prevSprite[i].setPosition(cardCX[i], CARD_Y + 130.0f - lift);
+                prevSprite[i].setScale(sc, sc);
+                prevSprite[i].setPosition(cardCX[i] - 16.0f * sc,
+                                          (CARD_Y + 130.0f - lift) - 18.0f * sc);
                 window.draw(prevSprite[i]);
 
                 cardName[i].setFillColor(sel ? cardAccent[i] : Color(170, 175, 195));
-                centerText(cardName[i], cardCX[i], CARD_Y + 272.0f - lift);
+                center_text(cardName[i], cardCX[i], CARD_Y + 272.0f - lift);
                 window.draw(cardName[i]);
 
-                cardStat[i].setPosition(cardCX[i], CARD_Y + 312.0f - lift);
+                cardStat[i].setPosition(cardCX[i] - 120.0f, CARD_Y + 312.0f - lift);
                 window.draw(cardStat[i]);
             }
 
-            // "VS" between the cards
             // Pulsing start prompt
             menuPrompt.setFillColor(Color(255, 255, 255,
                                           (Uint8)(120 + 135 * pulse)));
-            centerText(menuPrompt, SCREEN_W / 2.0f, SCREEN_H - 110.0f);
+            center_text(menuPrompt, SCREEN_W / 2.0f, SCREEN_H - 110.0f);
             window.draw(menuPrompt);
 
-            centerText(menuControls, SCREEN_W / 2.0f, SCREEN_H - 55.0f);
+            center_text(menuControls, SCREEN_W / 2.0f, SCREEN_H - 55.0f);
             window.draw(menuControls);
         }
         else
