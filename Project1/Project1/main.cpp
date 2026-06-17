@@ -27,11 +27,11 @@ const float PLAYER_SCALE      = 2.0f;
 
 // Player hitbox offsets (from sprite top-left, in scaled-sprite pixels)
 const int P_HB_OX = 8;
-const int P_HB_OY = 4;
+const int P_HB_OY = 8;
 const int P_HB_W  = 48;
 const int P_HB_H  = 56;
 
-const int MAX_ANIM_FRAMES = 10;
+const int MAX_ANIM_FRAMES = 12;
 const int MAX_ENEMIES     = 25;
 const int MAX_PROJECTILES = 10;
 const int MAX_CAPTURED    = 5;   // Level 2 cap; Level 1 uses get_max_captured()
@@ -878,80 +878,37 @@ bool aabb(float x1, float y1, int w1, int h1,
 
 // =====================================================================
 // PLAYER ANIMATION INIT
-// Spritesheet: Assets/Sprites/download.png  (1152 x 413)
-// IntRects derived from alpha bounding boxes in each frame column.
-// Character faces LEFT; horizontal flip uses negative width in get_current_frame.
+// Spritesheet: Assets/Sprites/players.png  (384 x 256), exact 32x32 grid.
+// Rows 0..3 = yellow popper, rows 4..7 = green popper (baseY = charIndex*128).
+//   r+0 Idle(11)  r+1 Run(12)  r+2 Jump(c0) Fall(c1) DoubleJump(c2..7)  r+3 Hit(7)
+// Characters face LEFT; horizontal flip uses negative width in get_current_frame.
 // =====================================================================
 
-void init_player_animations(Player& p)
+const int PCELL = 32;   // player frame cell size on the sheet
+
+void set_strip(Animation& a, int baseY, int row, int startCol,
+               int count, float dur)
 {
-    // --- P_IDLE ---
-    p.anims[PlayerAnimState::P_IDLE].frameCount    = 2;
-    p.anims[PlayerAnimState::P_IDLE].frameDuration = 0.5f;
-    set_frame(p.anims[PlayerAnimState::P_IDLE], 0, 185, 42, 31, 39);
-    set_frame(p.anims[PlayerAnimState::P_IDLE], 1, 220, 42, 31, 39);
+    a.frameCount    = count;
+    a.frameDuration = dur;
+    for (int i = 0; i < count; i++)
+        set_frame(a, i, (startCol + i) * PCELL, baseY + row * PCELL,
+                  PCELL, PCELL);
+}
 
-    // --- P_WALK ---
-    p.anims[PlayerAnimState::P_WALK].frameCount    = 5;
-    p.anims[PlayerAnimState::P_WALK].frameDuration = 0.1f;
-    set_frame(p.anims[PlayerAnimState::P_WALK], 0, 253, 42, 31, 39);
-    set_frame(p.anims[PlayerAnimState::P_WALK], 1, 286, 42, 31, 39);
-    set_frame(p.anims[PlayerAnimState::P_WALK], 2, 319, 42, 31, 39);
-    set_frame(p.anims[PlayerAnimState::P_WALK], 3, 354, 39, 31, 41);
-    set_frame(p.anims[PlayerAnimState::P_WALK], 4, 387, 39, 31, 42);
-
-    // --- P_JUMP ---
-    p.anims[PlayerAnimState::P_JUMP].frameCount    = 2;
-    p.anims[PlayerAnimState::P_JUMP].frameDuration = 0.15f;
-    set_frame(p.anims[PlayerAnimState::P_JUMP], 0,  20, 85, 32, 45);
-    set_frame(p.anims[PlayerAnimState::P_JUMP], 1,  68, 85, 33, 43);
-
-    // --- P_FALL ---
-    p.anims[PlayerAnimState::P_FALL].frameCount    = 2;
-    p.anims[PlayerAnimState::P_FALL].frameDuration = 0.2f;
-    set_frame(p.anims[PlayerAnimState::P_FALL], 0, 118, 85, 32, 42);
-    set_frame(p.anims[PlayerAnimState::P_FALL], 1, 170, 85, 29, 37);
-
-    // --- P_VACUUM_RIGHT ---
-    p.anims[PlayerAnimState::P_VACUUM_RIGHT].frameCount    = 4;
-    p.anims[PlayerAnimState::P_VACUUM_RIGHT].frameDuration = 0.1f;
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_RIGHT], 0, 422, 39, 31, 41);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_RIGHT], 1, 455, 39, 31, 42);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_RIGHT], 2, 490, 39, 31, 42);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_RIGHT], 3, 525, 31, 31, 42);
-
-    // --- P_VACUUM_LEFT: same frames, flipped at draw time ---
-    p.anims[PlayerAnimState::P_VACUUM_LEFT].frameCount    = 4;
-    p.anims[PlayerAnimState::P_VACUUM_LEFT].frameDuration = 0.1f;
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_LEFT], 0, 422, 39, 31, 41);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_LEFT], 1, 455, 39, 31, 42);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_LEFT], 2, 490, 39, 31, 42);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_LEFT], 3, 525, 31, 31, 42);
-
-    // --- P_VACUUM_UP ---
-    p.anims[PlayerAnimState::P_VACUUM_UP].frameCount    = 2;
-    p.anims[PlayerAnimState::P_VACUUM_UP].frameDuration = 0.12f;
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_UP], 0, 560, 44, 31, 37);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_UP], 1, 595, 46, 31, 35);
-
-    // --- P_VACUUM_DOWN ---
-    p.anims[PlayerAnimState::P_VACUUM_DOWN].frameCount    = 2;
-    p.anims[PlayerAnimState::P_VACUUM_DOWN].frameDuration = 0.12f;
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_DOWN], 0, 632, 39, 26, 40);
-    set_frame(p.anims[PlayerAnimState::P_VACUUM_DOWN], 1, 664, 40, 31, 39);
-
-    // --- P_SHOOT ---
-    p.anims[PlayerAnimState::P_SHOOT].frameCount    = 3;
-    p.anims[PlayerAnimState::P_SHOOT].frameDuration = 0.1f;
-    set_frame(p.anims[PlayerAnimState::P_SHOOT], 0, 739, 34, 34, 47);
-    set_frame(p.anims[PlayerAnimState::P_SHOOT], 1, 782, 35, 37, 46);
-    set_frame(p.anims[PlayerAnimState::P_SHOOT], 2, 834, 36, 29, 45);
-
-    // --- P_HURT ---
-    p.anims[PlayerAnimState::P_HURT].frameCount    = 2;
-    p.anims[PlayerAnimState::P_HURT].frameDuration = 0.15f;
-    set_frame(p.anims[PlayerAnimState::P_HURT], 0, 732, 90, 38, 40);
-    set_frame(p.anims[PlayerAnimState::P_HURT], 1, 784, 86, 40, 44);
+void init_player_animations(Player& p, int charIndex = 0)
+{
+    int baseY = charIndex * 128;   // 0 = yellow, 1 = green
+    set_strip(p.anims[PlayerAnimState::P_IDLE],         baseY, 0, 0, 11, 0.09f);
+    set_strip(p.anims[PlayerAnimState::P_WALK],         baseY, 1, 0, 12, 0.055f);
+    set_strip(p.anims[PlayerAnimState::P_JUMP],         baseY, 2, 0,  1, 0.20f);
+    set_strip(p.anims[PlayerAnimState::P_FALL],         baseY, 2, 1,  1, 0.20f);
+    set_strip(p.anims[PlayerAnimState::P_VACUUM_RIGHT], baseY, 0, 0, 11, 0.09f);
+    set_strip(p.anims[PlayerAnimState::P_VACUUM_LEFT],  baseY, 0, 0, 11, 0.09f);
+    set_strip(p.anims[PlayerAnimState::P_VACUUM_UP],    baseY, 0, 0, 11, 0.09f);
+    set_strip(p.anims[PlayerAnimState::P_VACUUM_DOWN],  baseY, 0, 0, 11, 0.09f);
+    set_strip(p.anims[PlayerAnimState::P_SHOOT],        baseY, 2, 2,  6, 0.07f);
+    set_strip(p.anims[PlayerAnimState::P_HURT],         baseY, 3, 0,  7, 0.08f);
 }
 
 void init_player(Player& p)
@@ -1615,7 +1572,7 @@ int main()
     bgTex.loadFromFile    ("Assets/Sprites/bg.png");
     blockTex.loadFromFile ("Assets/Sprites/block1.png");
     pillarTex.loadFromFile("Assets/Sprites/pillar.png");
-    playerTex.loadFromFile("Assets/Sprites/download.png");
+    playerTex.loadFromFile("Assets/Sprites/players.png");
     ghostTex.loadFromFile ("Assets/Sprites/ghost.png");
     skelTex.loadFromFile  ("Assets/Sprites/Skeleton.png");
     lifeTex.loadFromFile  ("Assets/Sprites/life.png");
@@ -1746,15 +1703,15 @@ int main()
 
     // Character previews (cropped from the player sheet; faces left -> flip)
     Sprite prevSprite[2];
-    IntRect prevRect[2] = { IntRect(185, 218, 31, 39), IntRect(185, 42, 31, 39) };
+    IntRect prevRect[2] = { IntRect(0, 0, 32, 32), IntRect(0, 128, 32, 32) };
     for (int i = 0; i < 2; i++)
     {
         prevSprite[i].setTexture(playerTex);
         IntRect r = prevRect[i];
         r.left += r.width; r.width = -r.width;   // face right
         prevSprite[i].setTextureRect(r);
-        prevSprite[i].setScale(6.5f, 6.5f);
-        prevSprite[i].setOrigin(15.5f, 19.5f);
+        prevSprite[i].setScale(8.0f, 8.0f);
+        prevSprite[i].setOrigin(16.0f, 18.0f);
         prevSprite[i].setPosition(cardCX[i], CARD_Y + 150.0f);
     }
 
@@ -1900,9 +1857,9 @@ int main()
                 player.score = 0;
                 reset_player_for_level(player);
                 player.vacuumDirX = 1;
-                // Tint the in-game model to match the chosen popper.
-                player.sprite.setColor(selectedCharacter == 0
-                                       ? Color(255, 232, 140) : Color::White);
+                // Load the chosen popper's real frames (yellow row 0 / green row 4).
+                player.sprite.setColor(Color::White);
+                init_player_animations(player, selectedCharacter);
                 clear_enemies(enemies, enemyCount);
                 enemyCount = spawn_enemies(enemies, currentLevel,
                                            ghostTex, skelTex, minionTex);
@@ -2418,7 +2375,7 @@ int main()
                 }
 
                 prevSprite[i].setColor(sel ? Color::White : Color(155, 155, 170));
-                prevSprite[i].setScale(sel ? 6.2f : 5.6f, sel ? 6.2f : 5.6f);
+                prevSprite[i].setScale(sel ? 9.0f : 8.0f, sel ? 9.0f : 8.0f);
                 prevSprite[i].setPosition(cardCX[i], CARD_Y + 130.0f - lift);
                 window.draw(prevSprite[i]);
 
