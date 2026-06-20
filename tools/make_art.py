@@ -183,6 +183,54 @@ def make_menu_bg(W=1280, H=960):
     inv = Image.eval(edge, lambda a: 150 - int(a * 150 / 255))
     dark.putalpha(inv)
     img = Image.alpha_composite(img.convert("RGBA"), dark).convert("RGB")
+
+    # Bake the two character-card panels straight into the background so the
+    # game can render the select screen with sprites + text only (no shapes).
+    # These coordinates must match cardCX / CARD_Y / CARD_W / CARD_H in main.cpp.
+    CARD_W, CARD_H, CARD_Y = 380, 470, 300
+    card_cx = [330, 950]
+    accent = [(255, 214, 90), (150, 240, 150)]
+    panel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(panel)
+    for i, cx in enumerate(card_cx):
+        x0, y0 = cx - CARD_W // 2, CARD_Y
+        x1, y1 = cx + CARD_W // 2, CARD_Y + CARD_H
+        pd.rounded_rectangle([x0, y0, x1, y1], radius=26, fill=(16, 14, 32, 210))
+        # soft inner sheen
+        pd.rounded_rectangle([x0 + 6, y0 + 6, x1 - 6, y1 - 6], radius=22,
+                             outline=(70, 78, 120, 120), width=2)
+        # coloured top accent bar
+        ac = accent[i]
+        pd.rounded_rectangle([x0 + 14, y0 + 14, x1 - 14, y0 + 30], radius=8,
+                             fill=ac + (235,))
+        # glowing pedestal disc under the preview
+        cyf = y0 + 150
+        pd.ellipse([cx - 92, cyf + 24, cx + 92, cyf + 70], fill=ac + (45,))
+    panel = panel.filter(ImageFilter.GaussianBlur(0.6))
+    img = Image.alpha_composite(img.convert("RGBA"), panel).convert("RGB")
+    return img
+
+
+# ---------------------------------------------------------------------------
+# Selection frame drawn over the chosen card (transparent, neutral glow).
+# ---------------------------------------------------------------------------
+def make_selector(W=412, H=502):
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # outer glow
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.rounded_rectangle([6, 6, W - 6, H - 6], radius=30,
+                         outline=(255, 255, 255, 255), width=10)
+    glow = glow.filter(ImageFilter.GaussianBlur(7))
+    img = Image.alpha_composite(glow, img)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([10, 10, W - 10, H - 10], radius=26,
+                        outline=(255, 255, 255, 255), width=4)
+    # corner ticks for a HUD feel
+    for (cx, cy) in [(28, 28), (W - 28, 28), (28, H - 28), (W - 28, H - 28)]:
+        d.line([(cx - 14, cy), (cx + 14, cy)], fill=(255, 255, 255, 255), width=4)
+        d.line([(cx, cy - 14), (cx, cy + 14)], fill=(255, 255, 255, 255), width=4)
     return img
 
 
@@ -209,5 +257,6 @@ if __name__ == "__main__":
     save(make_platform(), "pillar.png")
     save(make_bg(1600, 900, "violet"), "bg.png")
     save(make_menu_bg(1280, 960), "bgs.png")
+    save(make_selector(), "selector.png")
     save(make_crystal(), "crystal.png")
     print("done")
